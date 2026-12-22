@@ -7,6 +7,9 @@ split-inherit-working-directory = true
 # Cursor
 cursor-click-to-move = true
 
+# SSH
+shell-integration-features = ssh-env,ssh-terminfo
+
 # Clipboard
 clipboard-trim-trailing-spaces = true
 clipboard-paste-protection = true
