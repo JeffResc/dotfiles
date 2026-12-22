@@ -28,6 +28,8 @@
       autoUpdate = true;
       upgrade = true;
       cleanup = "uninstall";
+      # brew bundle hides install output unless verbose.
+      extraFlags = [ "--verbose" ];
     };
     global.autoUpdate = false;
 
