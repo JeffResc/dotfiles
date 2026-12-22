@@ -1,4 +1,12 @@
 { class, config, lib, ... }:
+let
+  lock = builtins.fromJSON (builtins.readFile ../../flake.lock);
+  # du-packages is a private work repo, so only the work machine updates it.
+  flakeInputs = lib.filter (name: class == "work" || name != "du-packages") (
+    builtins.attrNames lock.nodes.root.inputs
+  );
+  flakeUpdate = "nix flake update ${lib.concatStringsSep " " flakeInputs}";
+in
 {
   programs.zsh = {
     enable = true;
@@ -14,8 +22,8 @@
       nh-pull = "git -C ~/.config/nix-darwin pull";
       nh-switch = "nh darwin switch";
       nh-up = "git -C ~/.config/nix-darwin pull && nh darwin switch";
-      nh-flake = "nix flake update --flake ~/.config/nix-darwin";
-      nh-flake-up = "nix flake update --flake ~/.config/nix-darwin && nh darwin switch";
+      nh-flake = "${flakeUpdate} --flake ~/.config/nix-darwin";
+      nh-flake-up = "${flakeUpdate} --flake ~/.config/nix-darwin && nh darwin switch";
       tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
     };
     initContent = lib.mkMerge [
@@ -59,7 +67,7 @@
           fi
 
           echo "→ updating flake inputs"
-          if ! nix flake update --flake "$repo"; then
+          if ! ${flakeUpdate} --flake "$repo"; then
             [ $stashed -eq 1 ] && git -C "$repo" stash pop
             return 1
           fi
